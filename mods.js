@@ -1439,6 +1439,298 @@ let mods = (main)=>{
                     }})("UNO抽取"),
             ]
         },
+        {
+            name:"5.26黑影报名",
+            notdefault:true,
+            list:[
+                    ((Name)=>{mapMap.ModsConfig[Name]={};let src=()=>mapMap.ModsConfig[Name];return {
+                        name:Name,
+                        config:(dom)=>{
+                        },
+                        roundend:{
+                            func:"R-1～R5结束时依据位置排优先级，R6～R13结束时依据优先级排位置.",
+                            priority:1,
+                            fun:()=>{
+                                if(mapMap.Round<=5){
+                                    mapMap.Players.sort((a,b)=>(a.dead||0)*(-1000000)-(b.dead||0)*(-1000000)+a.Loclast-b.Loclast);
+                                    console.log(mapMap.Players);
+                                    mapMap.Players.forEach((player,i)=>{
+                                        if(i==mapMap.Players.length-1){
+                                            player.character="黑影";
+                                            main.broadcast(`【旅馆广播】【${player.name}】成为黑影。`);
+                                        }
+                                        else{
+                                            player.character="玩家";
+                                        }
+                                    });
+                                    mapMap.items.forEach((item)=>{
+                                        if(item.name=="手枪"){
+                                            item.val=mapMap.Players.find(ele=>ele.character=="黑影").id;
+                                        }
+                                    });
+                                }
+                                else{
+                                    let arr=[]
+                                    mapMap.Players.forEach((player)=>{
+                                        if(player.dead)return;
+                                        arr.push(player.Loclast);
+                                    });
+                                    arr.sort((a,b)=>a-b);
+                                    let cnt=0;
+                                    mapMap.Players.forEach((player)=>{
+                                        if(player.dead)return;
+                                        player.Loc=arr[cnt++];
+                                    });
+                                    console.log(arr,mapMap.Players);
+                                }
+                            }
+                        }
+                    }})("自动排序（请关闭原有回合广播）"),
+            ]
+        },
+        {
+            name:"5.31年年有鲨规则（UNO）",
+            notdefault:true,
+            list:[
+                    ((Name)=>{mapMap.ModsConfig[Name]={};let src=()=>mapMap.ModsConfig[Name];return {
+                        name:Name,
+                        init:{
+                            priority:0,
+                            fun:()=>{
+                                main.addItems([{"Rom":47,"color":9,"name":"UNO"}]);
+                            }
+                        },
+                        config:(dom)=>{
+                        },
+                        item:{
+                            func:"给名为UNO的标记抽牌功能",
+                            cond:(item)=>item.name=="UNO",
+                            info:(item)=>{
+                                let info=document.getElementById('info');
+                                info.innerHTML=`再点一次抽取本回合UNO。`;
+                                mapMap.ModsData.curuno={};
+                            },
+                            click:(item)=>{
+                                mapMap.ModsData.curuno={};
+                                let result=[];
+                                let lis=[
+                                  "0: 你可以一步移到所在位置",
+                                  "1: 你可以一步移到本回合途经位置",
+                                  "2: 你可以一步移到编号差 1 的位置",
+                                  "3: 你可以一步移到有公共面的位置",
+                                  "4: 你可以一步移到任意位置，然后结束回合",
+                                  "5: 你可以一步移到距离为 2 的位置",
+                                  "6: 你可以一步移到程序界面中同行同列的位置",
+                                  "7: 你可以一步移到离自己最远的位置",
+                                  "8: 你可以一步移到相邻楼层的任意位置",
+                                  "9: 你可以一步移到背景不为黑色的位置",
+                                  "10: 步数 + 3，但你不能进入起点所在位置",
+                                  "11: 步数 + 3，但你不能进入本回合已经过位置",
+                                  "12: 步数 + 3，但你不能进入和起点编号差 1 的位置",
+                                  "13: 步数 + 3，但你不能进入和起点有公共面的位置",
+                                  "14: 步数 + 3，但你不能进入任意位置",
+                                  "15: 步数 + 3，但你不能进入距离起点 2 步的位置",
+                                  "16: 步数 + 3，但你不能进入和起点在程序界面中同行同列的位置",
+                                  "17: 步数 + 3，但你不能进入离起点最远的位置",
+                                  "18: 步数 + 3，但你不能进入楼层相邻的位置",
+                                  "19: 步数 + 3，但你不能进入起始地图中背景不为黑色的位置",
+                                  "20: 你进入所在位置不消耗步数",
+                                  "21: 你进入本回合途经位置不消耗步数",
+                                  "22: 你进入编号差 1 的位置不消耗步数",
+                                  "23: 你进入无公共面的位置不消耗步数",
+                                  "24: 你进入任意位置消耗步数",
+                                  "25: 你进入和起点距离为 2 的位置不消耗步数",
+                                  "26: 你进入程序界面中同行同列的位置不消耗步数",
+                                  "27: 你进入离起点最远的位置不消耗步数",
+                                  "28: 你进入楼层相邻的位置不消耗步数",
+                                  "29: 你进入背景为蓝色的位置不消耗步数",
+                                  "30: 进入起点所在位置时，战力 + X（X为剩余步数）",
+                                  "31: 进入本回合已经过位置时，战力 + X（X为剩余步数）",
+                                  "32: 进入和起点编号差 1 的位置时，战力 + X（X为剩余步数）",
+                                  "33: 进入和起点有公共面但无通路的位置时，战力 + X（X为剩余步数）",
+                                  "34: 进入任意位置时，战力 + X（X为剩余步数）",
+                                  "35: 进入距离起点 2 步的位置时，战力 + X（X为剩余步数）",
+                                  "36: 进入和起点在程序界面中同行同列的位置时，战力 + X（X为剩余步数）",
+                                  "37: 进入离起点最远的位置时，战力 + X（X为剩余步数）",
+                                  "38: 进入楼层相邻的位置时，战力 + X（X为剩余步数）",
+                                  "39: 进入起始地图中背景不为黑色的位置时，战力 + X（X为剩余步数）",
+                                  "40: 你可以消耗一半下取整战力瞬移到所在位置",
+                                  "41: 你可以消耗一半下取整战力瞬移到本回合途经位置",
+                                  "42: 你可以消耗一半下取整战力瞬移到编号差 1 的位置",
+                                  "43: 你可以消耗一半下取整战力瞬移到有公共面的位置",
+                                  "44: 你可以消耗一半下取整战力瞬移到任意位置",
+                                  "45: 你可以消耗一半下取整战力瞬移到距离为 2 的位置",
+                                  "46: 你可以消耗一半下取整战力瞬移到程序界面中同行同列的位置",
+                                  "47: 你可以消耗一半下取整战力瞬移到离自己最远的位置",
+                                  "48: 你可以消耗一半下取整战力瞬移到相邻楼层的任意位置",
+                                  "49: 你可以消耗一半下取整战力瞬移到背景不为黑色的位置"
+                                ]
+                                mapMap.Players.forEach((player)=>{
+                                    if(player.dead)return;
+                                    let cur=player.Loc;
+                                    console.log(player.name,cur);
+                                    let clis=[],sel;
+                                    for(let i=0;i<lis.length;i++){
+                                        if(i%10==cur%10||Math.floor(i/10)==Math.floor(cur/10)){
+                                            clis.push(i);
+                                        }              
+                                    }
+                                    sel=Math.floor(main.RANDOM()*clis.length);
+                                    result.push({title:player.name,val:lis[clis[sel]],rid:[sel+1,clis.length]});
+                                });
+                                console.log(result);
+                                if(!mapMap.randomHistory)mapMap.randomHistory=[];
+                                let cntt=mapMap.randomHistory.length+1;
+                                mapMap.randomHistory.push({num:cntt,result:result,prompt:"（自动抽取）"});
+                                main.callInnerRandom(result,cntt);
+                                
+                            },
+                        }
+                    }})("UNO抽取"),
+                ((Name)=>{mapMap.ModsConfig[Name]={};let src=()=>mapMap.ModsConfig[Name];return {
+                    name:Name,
+                    config:(dom)=>{
+                    },
+                    init:{
+                        priority:10000,
+                        fun:()=>{
+                            mapMap.ModsData.cbpbase=[];
+                            mapMap.Players.forEach((player,i)=>{
+                                main.addItems([{
+                                    "name":i+1,
+                                    "Player":player.id,
+                                    "keepInventory":true,
+                                    "color":0,
+                                    "static":true
+                                }]);
+                                mapMap.ModsData.cbpbase[player.id]=i+1;
+                            })
+                            let rom0=Math.floor(main.RANDOM()*mapMap.Locs.length)+1;
+                            main.addItems([{
+                                "name":'集邮',
+                                "Rom":rom0,
+                                "color":5,
+                                "static":true,
+                                "keepInventory":true,
+                            }]);
+                        }
+                    },
+                    item:{
+                        func:"将名字为数字的标记视为战力",
+                        cond:(item)=>main.isNum(item.name),
+                        info:(item)=>{
+                            let info=document.getElementById('info');
+                            info.innerHTML=`战力为${item.name}。再点一次以修改。`;
+                        },
+                        click:(item)=>{
+                                let str=prompt("请输入战力",item.name);
+                                if(!main.isNum(str))return;
+                                mapMap.ModsData.cbpbase[item.val]=mapMap.ModsData.cbpbase[item.val]+parseInt(str)-parseInt(item.name);
+                                item.name=str;
+                        },
+                    },
+                    stepend:{
+                        func:"自动计算战力",
+                        priority:10000000,
+                        fun:()=>{
+                            mapMap.items.forEach((item)=>{
+                                if(item.name=="霰弹"){
+                                    item.keepInventory=true;
+                                }
+                            });
+                            mapMap.Players.forEach((player)=>{
+                                let addval=0;let table={
+                                    "金币":1,"口罩":2,"手电":3,"变装":4,"小熊":5,"望远":6,"靴子":7,"开锁":8,"钻石":9,
+                                    "集邮":10,"十字":10,"霰弹":10
+                                }
+                                mapMap.items.forEach((item)=>{
+                                    if(item.ty=='Player'&&item.val==player.id){
+                                        addval+=table[item.name]||0;
+                                    }
+                                })
+                                mapMap.items.forEach((item)=>{
+                                    if(item.ty=='Player'&&item.val==player.id&&main.isNum(item.name)){
+                                        //console.log(player.name,item);
+                                        item.name=addval+mapMap.ModsData.cbpbase[player.id];
+                                    }
+                                })
+                            });
+                        }
+                    }
+                }})("自动算战力（请开启原有回合广播）"),
+            ]
+        },
+        {
+            name:"6.1遍地都是hys",
+            notdefault:true,
+            list:[
+                    ((Name)=>{mapMap.ModsConfig[Name]={};let src=()=>mapMap.ModsConfig[Name];return {
+                        name:Name,
+                        init:{
+                            priority:10000000000000000000000000,
+                            fun:()=>{
+                                mapMap.Locs.push({
+                                  "id": 50,
+                                  "vertices": [
+                                    [
+                                      70,
+                                      270
+                                    ],
+                                    [
+                                      70,
+                                      330
+                                    ],
+                                    [
+                                      130,
+                                      330
+                                    ],
+                                    [
+                                      130,
+                                      270
+                                    ]
+                                  ],
+                                  "visPlayer": [],
+                                  "floor": 4,
+                                  "center": [
+                                    100,
+                                    300
+                                  ],
+                                  "rom": 50
+                                });
+                                mapMap.Roms.push({
+                                  "id": 50,
+                                  "name": "NO DATA",
+                                });
+                                mapMap.items.forEach((item)=>{
+                                    if(item.name!="开锁"){
+                                        item.invisible=true;
+                                    }
+                                    if(item.type=="机关"){
+                                        item.val=50;
+                                    }
+                                })
+                            }
+                        },
+                        roundend:{
+                            func:"",
+                            priority:1000000000000000000000000000000000000000000000000000000000000000000000000000000000000,
+                            fun:()=>{
+                                mapMap.items.forEach((item)=>{
+                                    if(item.name!="开锁"){
+                                        item.invisible=true;
+                                    }
+                                    if(item.type=="机关"){
+                                        item.val=50;
+                                    }
+                                })
+                                if(mapMap.Locs.find(ele=>ele.id==50).Rom!=50){
+                                    main.swapRom(mapMap.Locs.find(ele=>ele.rom==50),mapMap.Locs.find(ele=>ele.id==50));
+                                }
+                            }
+                        }
+                    }})("物品不可见"),
+            ]
+        },
         // {
         //     name:"否极泰来",
         //     notdefault:true,
