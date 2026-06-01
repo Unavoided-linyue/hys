@@ -388,7 +388,7 @@ function mainMain() {
         return flag;
     }
 
-    function gameinit(){
+    async function gameinit(){
         const existing = document.getElementById('broadcastPopupOverlay');
         if (existing) existing.remove();
 
@@ -419,6 +419,7 @@ function mainMain() {
             mapMap.plastr=lasConfig.plastr;
             mapMap.itmstr=lasConfig.itmstr;
             mapMap.ModsConfig=lasConfig.ModsConfig;
+            mapMap.curMap=lasConfig.curMap;
             gameinit();
         });
 
@@ -524,6 +525,52 @@ function mainMain() {
             contentDiv.appendChild(packdiv);
         });
 
+        const textarea = document.createElement('textarea');
+        textarea.style.flex = '1';
+        textarea.style.backgroundColor = '#222';
+        textarea.style.color = '#0cf';
+        textarea.style.fontFamily = 'monospace';
+        textarea.style.fontSize = '14px';
+        textarea.style.border = '1px solid #555';
+        textarea.style.padding = '1px';
+        textarea.style.width = '100%';
+        textarea.style.height = '200px';
+
+        textarea.setAttribute('spellcheck', 'false');       // 禁用拼写检查（去红波浪线）
+        textarea.setAttribute('autocomplete', 'off');       // 禁用自动记忆/完成
+        textarea.setAttribute('autocorrect', 'off');        // 禁用自动纠错
+        textarea.setAttribute('autocapitalize', 'off');
+
+        textarea.addEventListener('input', () => {
+            mapMap.curMap = textarea.value ;
+        });
+        textarea.addEventListener('blur', () => {
+            mapMap.curMap = textarea.value ;
+        });
+
+        const response = await fetch('map.json');
+
+        if (!response.ok) {
+            throw new Error(`加载地图失败: ${response.status}`);
+        }
+        let mapsdiv=document.createElement('div');
+        mapsdiv.style.marginTop="3px";
+        let allmaps = await response.json();
+        allmaps.forEach((map) => {
+            let button = document.createElement('button');
+            button.textContent = map.name;
+            button.addEventListener('click',() => {
+                textarea.value = JSON.stringify(map.map,null,2);
+                mapMap.curMap = textarea.value ;
+            })
+            mapsdiv.appendChild(button);
+        });
+
+        textarea.value=mapMap.curMap||JSON.stringify(allmaps[0].map,null,2);
+        mapMap.curMap=textarea.value;
+
+        contentDiv.appendChild(textarea);
+        contentDiv.appendChild(mapsdiv);
 
         let button0=document.createElement('button');
         button0.textContent="开始游戏";
@@ -547,21 +594,24 @@ function mainMain() {
                 plastr:mapMap.plastr,
                 itmstr:mapMap.itmstr,
                 ModsConfig:mapMap.ModsConfig,
+                curMap:mapMap.curMap,
             };
 
             localStorage.setItem("lastConfig",JSON.stringify(lasConfig));
 
             setseed(mapMap.seed);
 
-            const response = await fetch('map.json');
-
-            if (!response.ok) {
-                throw new Error(`加载地图失败: ${response.status}`);
-            }
-
             initMods();
 
-            let mapData = await response.json();
+            let mapData={};
+
+            try{
+                mapData=JSON.parse(mapMap.curMap);
+                Reflect.deleteProperty(mapMap,"curMap");
+            }
+            catch(err){
+                console.error('初始化失败:', err);
+            }
 
             Object.assign(mapMap,mapData);
 
@@ -2792,6 +2842,10 @@ function mainMain() {
                     getButton(color0,"返回",()=>{
                         jumpAccordSTATUS();
                     });
+                    getButton(color0,'复制',()=>{
+                        addItems([JSON.parse(JSON.stringify(item))]);
+                        jumpAccordSTATUS();
+                    });
                     buttonDiv.appendChild(document.createElement('br'));
                     getButton(color0,'直接修改道具信息',()=>{
                         showEditor(item);
@@ -2815,6 +2869,11 @@ function mainMain() {
                         drawItems(Locs,item.id);
                     }
                 }
+
+                g.addEventListener('contextmenu', (e) => {
+                    e.preventDefault();
+                    addItems([JSON.parse(JSON.stringify(item))]);
+                });
 
                 g.addEventListener('mousedown',()=>{
                     let timeid=setTimeout(()=>{
