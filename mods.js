@@ -1731,6 +1731,25 @@ let mods = (main)=>{
                     }})("物品不可见"),
             ]
         },
+        {
+            name:"命运之书",
+            list:[
+                {
+                    name:"命运之书",
+                    init:{
+                        priority:0,
+                        fun:()=>{
+                            main.addItems([{"Rom":40,"color":4,"name":"命运","type":"机关"}]);
+                        }
+                    },
+                    icon:{
+                        func:"在标记“命运”处添加图标",
+                        cond:item=>(item.name=="命运"),
+                        src:"n2rom40.svg"
+                    }
+                }
+            ]
+        },
         // {
         //     name:"否极泰来",
         //     notdefault:true,
