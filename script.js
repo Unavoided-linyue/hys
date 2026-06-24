@@ -2566,7 +2566,7 @@ function mainMain() {
                 }
                 else{
                     if(VIEW=='Loc')drawBigLocId(Loc0);
-                    drawRomName(Loc0,"#ffffff80");
+                    else drawRomName(Loc0,"#ffffff80");
                 }
                 drawDis(Loc0,dis0.has(Loc0.id)?dis0.get(Loc0.id):"X");
             });
