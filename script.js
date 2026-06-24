@@ -15,6 +15,8 @@ function mainMain() {
         "val":null,
     }
 
+    let VIEW="Loc";
+
     let compack={
         mapMap:()=>mapMap,
         STATUS:()=>STATUS
@@ -119,6 +121,7 @@ function mainMain() {
         return `M ${sx} ${sy} A ${r} ${r} 0 0 1 ${tx} ${ty}`;
     }
     function getLocenter(Locid){
+        if(VIEW=="Rom")return mapMap.Locs.find((ele)=>ele.id==mapMap.Locs.find((ele)=>ele.id==Locid).rom).center;
         return mapMap.Locs.find((Loc)=>Loc.id==Locid).center;
     }
     function getPath(LocId1,LocId2,x1,y1,x2,y2){
@@ -1628,6 +1631,11 @@ function mainMain() {
             showEditor(mapMap);
         });
 
+        getButton('#fff',`切换至${VIEW=='Loc'?"房间":"位置"}视图`,()=>{
+            VIEW=VIEW=='Loc'?"Rom":"Loc";
+            jumpAccordSTATUS();
+        });
+
         buttonDiv.appendChild(document.createElement('br'));
 
         getButton('#fff','随机选取器',()=>{
@@ -2180,6 +2188,7 @@ function mainMain() {
             svg1.setAttribute('width', '60');
             svg1.setAttribute('height', '60');
             mapIcon.set(name, svg1);
+            console.log(name,svg1);
         } catch (error) {
             console.warn(`加载图标 ${name} 失败`, error);
         }
@@ -2382,8 +2391,9 @@ function mainMain() {
         //console.log(svg);
 
         function drawLocPolygon(Loc0){
+            let vertices=VIEW=='Loc'?Loc0.vertices:mapMap.Locs.find((ele)=>ele.id==Loc0.rom).vertices;
             const polygon = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
-            const points = Loc0.vertices.map(v => `${v[0]},${v[1]}`).join(' ');
+            const points = vertices.map(v => `${v[0]},${v[1]}`).join(' ');
             polygon.setAttribute('points', points);
             polygon.setAttribute('data-index', Loc0.id);
             polygon.setAttribute('fill', 'none');
@@ -2395,10 +2405,11 @@ function mainMain() {
         }
 
         function drawIcon(Loc0){
+            let center=getLocenter(Loc0.id);
             function draw(name){
                 let svgIcon=mapIcon.get(name).cloneNode(true);
-                svgIcon.setAttribute('x', Loc0.center[0]-30);
-                svgIcon.setAttribute('y', Loc0.center[1]-30);
+                svgIcon.setAttribute('x', center[0]-30);
+                svgIcon.setAttribute('y', center[1]-30);
                 gMap.appendChild(svgIcon);
             }
             if(Loc0.rom){
@@ -2420,9 +2431,10 @@ function mainMain() {
         }
 
         function drawLocId(Loc0,color=mapMap.COLOR_DEFAULT[9]){
+            let center=getLocenter(Loc0.id);
             const textLid=document.createElementNS('http://www.w3.org/2000/svg', 'text');
-            textLid.setAttribute('x', Loc0.center[0]-24);
-            textLid.setAttribute('y', Loc0.center[1]-20);
+            textLid.setAttribute('x', center[0]-24);
+            textLid.setAttribute('y', center[1]-20);
             textLid.setAttribute('fill', color);
             textLid.setAttribute('font-size', '8px');
             textLid.setAttribute('text-anchor', 'center');
@@ -2433,9 +2445,10 @@ function mainMain() {
         }
 
         function drawBigLocId(Loc0){
+            let center=getLocenter(Loc0.id);
             const textLid=document.createElementNS('http://www.w3.org/2000/svg', 'text');
-            textLid.setAttribute('x', Loc0.center[0]);
-            textLid.setAttribute('y', Loc0.center[1]+2);
+            textLid.setAttribute('x', center[0]);
+            textLid.setAttribute('y', center[1]+2);
             textLid.setAttribute('fill', '#ffffff33');
             textLid.setAttribute('font-size', '25px');
             textLid.setAttribute('text-anchor', 'middle');
@@ -2445,9 +2458,10 @@ function mainMain() {
         }
 
         function drawRomName(Loc0,color='#ccc'){
+            let center=getLocenter(Loc0.id);
             const textRom=document.createElementNS('http://www.w3.org/2000/svg', 'text');
-            textRom.setAttribute('x', Loc0.center[0]);
-            textRom.setAttribute('y', Loc0.center[1]);
+            textRom.setAttribute('x', center[0]);
+            textRom.setAttribute('y', center[1]);
             textRom.setAttribute('fill', color);
             textRom.setAttribute('font-size', '7px');
             textRom.setAttribute('text-anchor', 'middle');
@@ -2458,6 +2472,7 @@ function mainMain() {
         }
 
         function drawVisDots(Loc0){
+            let center=getLocenter(Loc0.id);
             let len=Loc0.visPlayer.length;
             if(len>0){
                 let i=0;
@@ -2467,8 +2482,8 @@ function mainMain() {
                     i++;
                     let dot0 = document.createElementNS('http://www.w3.org/2000/svg', 'text');
                     let xd=Math.min(35/len,4)*(len-i);
-                    dot0.setAttribute('x', Loc0.center[0]+22-xd);
-                    dot0.setAttribute('y', Loc0.center[1]-22);
+                    dot0.setAttribute('x', center[0]+22-xd);
+                    dot0.setAttribute('y', center[1]-22);
                     dot0.setAttribute('fill', mapMap.Players.find((ele)=>ele.id==playerId).color);
                     dot0.setAttribute('font-size', '8px');
                     dot0.setAttribute('font-weight', 'bold');
@@ -2480,9 +2495,10 @@ function mainMain() {
             }
         }
         function drawDis(Loc0,Dis){
+            let center=getLocenter(Loc0.id);
             const textDis=document.createElementNS('http://www.w3.org/2000/svg', 'text');
-            textDis.setAttribute('x', Loc0.center[0]+20);
-            textDis.setAttribute('y', Loc0.center[1]-20);
+            textDis.setAttribute('x', center[0]+20);
+            textDis.setAttribute('y', center[1]-20);
             textDis.setAttribute('fill', '#ffffff88');
             textDis.setAttribute('font-size', '8px');
             textDis.setAttribute('text-anchor', 'middle');
@@ -2549,7 +2565,8 @@ function mainMain() {
                     if(!itemLocs.has(Loc0.id))itemLocs.set(Loc0.id,"found");
                 }
                 else{
-                    drawBigLocId(Loc0);
+                    if(VIEW=='Loc')drawBigLocId(Loc0);
+                    drawRomName(Loc0,"#ffffff80");
                 }
                 drawDis(Loc0,dis0.has(Loc0.id)?dis0.get(Loc0.id):"X");
             });
@@ -2745,7 +2762,7 @@ function mainMain() {
             let center=[0,0];
             switch (ttype[0]) {
                 case 'Loc':{
-                    let center0=mapMap.Locs.find((ele)=>ele.id==ttype[1]).center;
+                    let center0=getLocenter(ttype[1]);
                     center = [center0[0],center0[1]+40];
                     break;
                 }
