@@ -971,7 +971,7 @@ let mods = (main)=>{
                             })
                             let placnt=0;
                             mapMap.Players.forEach((player)=>{
-                                if(player.character=="玩家"&&(!player.dead||player.fakedead)){
+                                if(player.character!="黑影"&&(!player.dead||player.fakedead)){
                                     placnt++;
                                 }
                                 if(player.character=="黑影"&&player.dead){
@@ -1748,6 +1748,284 @@ let mods = (main)=>{
                         src:"n2rom40.svg"
                     }
                 }
+            ]
+        },
+        {
+            name:"6.10 1v2v3",
+            list:[
+                ((Name)=>{mapMap.ModsConfig[Name]={};let src=()=>mapMap.ModsConfig[Name];return {
+                    name:Name,
+                    config:(dom)=>{
+                    },
+                    roundend:{
+                        func:"自动分组",
+                        priority:1,
+                        fun:()=>{
+                            if(mapMap.Round==-2){
+                                mapMap.items.forEach((ele)=>{
+                                    if(ele.ty=="Rom"){
+                                        let loc0=main.getLoc({ty:ele.ty,val:ele.val});
+                                        ele.ty="Loc";
+                                        ele.val=loc0;
+                                        ele.static=true;
+                                        ele.alwaysInvisible=false;
+                                        mapMap.ModsData.itemstorecover="[]";
+                                    }
+                                });
+                            }
+                            if(mapMap.Round>=1){
+                                let lis=[];
+                                mapMap.Players.forEach((ele,i)=>{
+                                    if(ele.dead){
+                                        ele.Loc=ele.Loclast=Math.floor(main.RANDOM()*mapMap.Locs.length)+1;
+                                        ele.dead=false;
+                                    }
+                                });
+                            }
+                            if(mapMap.Round==0){
+                                mapMap.Players.sort((a,b)=>a.Loclast-b.Loclast);
+                                mapMap.ModsData.gro=[];
+                                mapMap.ModsData.gro[mapMap.Players[0].id]=1;
+                                mapMap.ModsData.gro[mapMap.Players[1].id]=1;
+                                mapMap.ModsData.gro[mapMap.Players[2].id]=1;
+                                mapMap.ModsData.gro[mapMap.Players[3].id]=2;
+                                mapMap.ModsData.gro[mapMap.Players[4].id]=2;
+                                mapMap.ModsData.gro[mapMap.Players[5].id]=3;
+                                mapMap.Players.forEach((ele,i)=>{
+                                    let hue=360/(mapMap.Players.length)*(i+1);
+                                    ele.color=main.hsv2rgb(hue,1*(1+(Math.min(Math.abs(hue-240),60)-60)/240),1);
+                                });
+                            }
+                            else if(mapMap.Round>=1){
+                                mapMap.Players.sort((a,b)=>a.Loclast+mapMap.ModsData.gro[a.id]*100-b.Loclast-mapMap.ModsData.gro[b.id]*100);
+                            }
+                            console.log(mapMap.Players);
+                            if(mapMap.Round>=1){
+                                let lis=[];
+                                mapMap.Players.forEach((ele,i)=>{
+                                    if(ele.dead){
+                                        ele.Loc=Math.floor(main.RANDOM()*mapMap.Locs.length)+1;
+                                        ele.dead=false;
+                                    }
+                                    if((4+mapMap.Round)%3==(4-mapMap.ModsData.gro[ele.id])%3){
+                                        lis.push(ele.Loc);
+                                    }
+                                });
+                                let bc=main.getbc("round");
+                                bc=bc.replace("[end]",mapMap.Round);
+                                bc=bc.replace("[begin]",mapMap.Round+1);
+                                bc=bc.replace("[char]",`位于 ${lis.join(" ")} 的人`);
+                                bc=bc.replace("[color]",main.getRoundColor(mapMap.Round+1));
+                                main.broadcast(bc);
+                            }
+                        }
+                    }
+                }})("自动分组（请关闭原有回合广播）"),
+            ]
+        },
+        {
+            name:"6.30 1v1v2v3",
+            list:[
+                ((Name)=>{mapMap.ModsConfig[Name]={};let src=()=>mapMap.ModsConfig[Name];return {
+                    name:Name,
+                    config:(dom)=>{
+                    },
+                    roundend:{
+                        func:"自动分组",
+                        priority:1,
+                        fun:()=>{
+                            if(mapMap.Round==-2){
+                                mapMap.items.forEach((ele)=>{
+                                    if(ele.ty=="Rom"){
+                                        ele.static=true;
+                                        ele.alwaysInvisible=false;
+                                    }
+                                    mapMap.ModsData.itemstorecover="[]";
+                                });
+                            }
+                            if(mapMap.Round>=1){
+                                let lis=[];
+                                mapMap.Players.forEach((ele,i)=>{
+                                    if(ele.dead){
+                                        ele.Loc=ele.Loclast=Math.floor(main.RANDOM()*mapMap.Locs.length)+1;
+                                        ele.dead=false;
+                                    }
+                                });
+                            }
+                            if(mapMap.Round==0){
+                                mapMap.Players.sort((a,b)=>a.Loclast-b.Loclast);
+                                let n0=mapMap.Players.length;
+                                mapMap.ModsData.gro=[];
+                                mapMap.ModsData.gro[mapMap.Players[n0-1].id]=3;
+                                mapMap.ModsData.gro[mapMap.Players[n0-2].id]=2;
+                                mapMap.ModsData.gro[mapMap.Players[n0-3].id]=2;
+                                mapMap.ModsData.gro[mapMap.Players[n0-4].id]=1;
+                                mapMap.ModsData.gro[mapMap.Players[n0-5].id]=1;
+                                mapMap.ModsData.gro[mapMap.Players[n0-6].id]=1;
+                                if(mapMap.Players.length>=7){
+                                    mapMap.ModsData.gro[mapMap.Players[n0-7].id]=0;
+                                }
+                                mapMap.Players.forEach((ele,i)=>{
+                                    let hue=360/(mapMap.Players.length)*(i+1);
+                                    ele.color=main.hsv2rgb(hue,1*(1+(Math.min(Math.abs(hue-240),60)-60)/240),1);
+                                });
+                            }
+                            if(mapMap.Round>=0){
+                                mapMap.Players.sort((a,b)=>a.Loclast+mapMap.ModsData.gro[a.id]*100-b.Loclast-mapMap.ModsData.gro[b.id]*100);
+                            }
+                            console.log(mapMap.Players);
+                            if(mapMap.Round>=0){
+                                let lis=[];
+                                mapMap.Players.forEach((ele,i)=>{
+                                    if(ele.dead){
+                                        ele.Loc=Math.floor(main.RANDOM()*mapMap.Locs.length)+1;
+                                        ele.dead=false;
+                                    }
+                                    if((4+mapMap.Round)%3==(4-mapMap.ModsData.gro[ele.id])%3){
+                                        lis.push(ele.Loc);
+                                    }
+                                });
+                                let bc=main.getbc("round");
+                                bc=bc.replace("[end]",mapMap.Round);
+                                bc=bc.replace("[begin]",mapMap.Round+1);
+                                bc=bc.replace("[char]",`位于 ${lis.join(" ")} 的人`);
+                                bc=bc.replace("[color]",main.getRoundColor(mapMap.Round+1));
+                                main.broadcast(bc);
+                            }
+                        }
+                    },
+                    stepend:{
+                        priority:100,
+                        func:"视野共享",
+                        fun:()=>{
+                            if(mapMap.Round<1)return;
+                            mapMap.Locs.forEach((loc)=>{
+                                loc.visPlayer.forEach((p1)=>{
+                                    mapMap.Players.forEach((p2)=>{
+                                        if(mapMap.ModsData.gro[p2.id]==mapMap.ModsData.gro[p1]){
+                                            loc.visPlayer.push(p2.id);
+                                        }
+                                    });
+                                });
+                            });
+                            main.sortVisdots();
+                        }
+                    },
+                }})("自动分组（请关闭原有回合广播）"),
+            ]
+        },
+        {
+            name:"11.7立冬规则",
+            notdefault:true,
+            list:[
+                    ((Name)=>{mapMap.ModsConfig[Name]={};let src=()=>mapMap.ModsConfig[Name];return {
+                        name:Name,
+                        config:(dom)=>{
+                        },
+                        init:{
+                            priority:10000,
+                            fun:()=>{
+                                mapMap.ModsData.cbpbase=[];
+                                mapMap.Players.forEach((player,i)=>{
+                                    main.addItems([{
+                                        "name":0,
+                                        "Player":player.id,
+                                        "keepInventory":true,
+                                        "color":0,
+                                        "static":true
+                                    }]);
+                                    mapMap.ModsData.cbpbase[player.id]=i+1;
+                                })
+                            }
+                        },
+                        item:{
+                            func:"将名字为数字的标记视为战力",
+                            cond:(item)=>main.isNum(item.name),
+                            info:(item)=>{
+                                let info=document.getElementById('info');
+                                info.innerHTML=`战力为${item.name}。再点一次以修改。`;
+                            },
+                            click:(item)=>{
+                                    let str=prompt("请输入战力",item.name);
+                                    if(!main.isNum(str))return;
+                                    mapMap.ModsData.cbpbase[item.val]=mapMap.ModsData.cbpbase[item.val]+parseInt(str)-parseInt(item.name);
+                                    item.name=str;
+                            },
+                        },
+                        stepend:{
+                            priority:10000,
+                            func:"",
+                            fun:()=>{
+                                
+                            }
+                        },
+                        roundend:{
+                            func:"回合结束时广播，然后算战力，同时依据战力排优先级",
+                            priority:100000000000000000000000000000000000000000000000000000000,
+                            fun:()=>{
+                                mapMap.Players.forEach((player)=>{
+                                    let addval=0;
+                                    mapMap.Locs.forEach((Loc0)=>{
+                                        let found = Loc0.visPlayer.find((id) => id === player.id);
+                                        //GLOW
+                                        mapMap.Doors.forEach((d)=>{
+                                            if(d.Loc1==Loc0.id||d.Loc2==Loc0.id){
+                                                console.log(d);
+                                                if(mapMap.Locs.find(Loc=>Loc.id==d.Loc1).visPlayer.find((id)=>id==player.id))found=1;
+                                                if(mapMap.Locs.find(Loc=>Loc.id==d.Loc2).visPlayer.find((id)=>id==player.id))found=1;
+                                            }
+                                        });
+                                        if(found)addval++;
+                                    })
+                                    mapMap.items.forEach((item)=>{
+                                        if(item.ty=='Player'&&item.val==player.id&&main.isNum(item.name)){
+                                            //console.log(player.name,item);
+                                            item.name=addval;
+                                        }
+                                    })
+                                });
+                                let plcbp=[];
+                                mapMap.Players.forEach((player)=>{
+                                    mapMap.items.forEach((item)=>{
+                                        if(item.ty=="Player"&&item.val==player.id&&main.isNum(item.name)){
+                                            plcbp[player.id]=parseInt(item.name);
+                                        }
+                                    });
+                                });
+                                mapMap.Players.sort((a,b)=>(a.dead||0)*(-1000000)-(b.dead||0)*(-1000000)+plcbp[a.id]-plcbp[b.id]);
+                                console.log(mapMap.Players);
+                                mapMap.items.forEach((item)=>{
+                                    item.caught=null;
+                                });
+                                main.catchItemAppendFunctions(mapMap.items);
+                                if(mapMap.Round>=-1){
+                                    let lis=[];
+                                    if(mapMap.Round%2==0){
+                                        mapMap.Players.forEach((ele,i)=>{
+                                            if(ele.dead)return;
+                                            if(i!=mapMap.Players.length-1){
+                                                lis.push(ele.Loc);
+                                            }
+                                        });
+                                    }
+                                    else if((mapMap.Round+100)%2==1){
+                                        mapMap.Players.forEach((ele,i)=>{
+                                            if(ele.dead)return;
+                                            if(i==mapMap.Players.length-1){
+                                                lis.push(ele.Loc);
+                                            }
+                                        });
+                                    }
+                                    let bc=main.getbc("round");
+                                    bc=bc.replace("[end]",mapMap.Round);
+                                    bc=bc.replace("[begin]",mapMap.Round+1);
+                                    bc=bc.replace("[char]",`位于 ${lis.join(" ")} 的人`);
+                                    bc=bc.replace("[color]",main.getRoundColor(mapMap.Round+1));
+                                    main.broadcast(bc);
+                                }
+                            }
+                        }
+                    }})("自动算战力（请关闭原有回合广播）"),
             ]
         },
         // {
